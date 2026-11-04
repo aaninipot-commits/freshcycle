@@ -1,0 +1,48 @@
+FRESHCYCLE - INSTALL STEPS (WampServer + HeidiSQL + VS Code)
+============================================================
+
+STEP 1 - Create a fresh Laravel project
+  Start WampServer (green icon). Choose PHP 8.3 in the Wamp menu (PHP > Version).
+  Open Command Prompt (or the VS Code terminal) and run:
+
+      cd C:\wamp64\www
+      composer create-project laravel/laravel:^12.0 freshcycle
+
+  If Composer says your PHP version is too old, switch PHP in the Wamp menu and try again.
+  If Composer blocks a package because of "security advisories", run the same command with
+  --no-security-blocking at the end.
+
+STEP 2 - Copy the FreshCycle files into that project
+  Extract freshcycle-files.zip. Select EVERYTHING inside it (app, bootstrap, database,
+  public, resources, routes, .env, INSTALL.txt) and paste it into  C:\wamp64\www\freshcycle
+  When Windows asks, choose "Replace the files in the destination".
+  (Tip: if you cannot see .env, turn on "Hidden items" in the File Explorer View menu.)
+
+STEP 3 - Create the database in HeidiSQL
+  New session: MariaDB or MySQL (TCP/IP), host 127.0.0.1, user root, empty password, port 3306.
+  Right-click the connection > Create new > Database > name: freshcycle
+  Collation: utf8mb4_unicode_ci
+  (If HeidiSQL only connects on port 3307, also change DB_PORT=3306 to 3307 in .env.)
+
+STEP 4 - Create the tables and demo data
+  In VS Code: File > Open Folder > C:\wamp64\www\freshcycle, then open the terminal (Ctrl + `)
+
+      php artisan config:clear
+      php artisan migrate --seed
+
+STEP 5 - Open the system
+  http://localhost/freshcycle/public
+
+  Vendor demo : mia.cruz@gmail.com / Mia@12345      (log in at /login)
+  Admin demo  : admin@freshcycle.com / Admin@123    (log in at /admin/login)
+  Other vendors (password Vendor@123): nena@gmail.com (pending), ben.l@gmail.com (pending),
+  rosa@gmail.com (suspended), lito@gmail.com, ana@gmail.com, jun@gmail.com
+
+TROUBLESHOOTING
+  - "Specified key was too long; max key length is 1000 bytes": open config\database.php, in the 'mysql' block change
+    'engine' => null,  to  'engine' => 'InnoDB',  then run: php artisan config:clear  and  php artisan migrate:fresh --seed
+  - 404 on every page except the first: Wamp menu > Apache > Apache modules > tick rewrite_module.
+  - "could not find driver": Wamp menu > PHP > PHP extensions > tick pdo_mysql, then restart.
+  - Connection refused: start MySQL/MariaDB in Wamp and check DB_PORT in .env.
+  - Landing page photo: copy your own picture to public\images\hero.jpg
+  - After editing .env always run: php artisan config:clear
