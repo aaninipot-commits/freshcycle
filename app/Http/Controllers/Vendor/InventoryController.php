@@ -50,7 +50,6 @@ class InventoryController extends Controller
         ]);
     }
 
-    /** All stock movements: received, sold and wasted. */
     public function history(Request $request)
     {
         $type = in_array($request->query('type'), ['received', 'sold', 'wasted'], true) ? $request->query('type') : null;
@@ -101,7 +100,6 @@ class InventoryController extends Controller
         return redirect()->route('vendor.inventory', ['show' => 'all'])->with('success', 'Batch '.$label.' and its sales and waste records were deleted.');
     }
 
-    /** HTML for the "Batch details" pop-up. */
     public function show(Request $request, Batch $batch)
     {
         abort_unless($batch->user_id === $request->user()->id, 403);

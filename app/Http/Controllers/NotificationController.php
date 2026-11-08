@@ -24,7 +24,6 @@ class NotificationController extends Controller
         return view('notifications', ['items' => $q->paginate(15)->withQueryString(), 'filter' => $filter, 'unread' => $unread]);
     }
 
-    /** Small JSON used by the bell icon to update itself without reloading the page. */
     public function poll(Request $request)
     {
         $uid = $request->user()->id;

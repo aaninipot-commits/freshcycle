@@ -16,6 +16,7 @@ class AuthController extends Controller
 {
     public function showLogin()
     {
+        /** @var \App\Models\User|null $user */
         $user = Auth::user();
 
         return $user && ! $user->isAdmin() ? redirect()->route('vendor.dashboard') : view('auth.login');
@@ -23,7 +24,7 @@ class AuthController extends Controller
 
     public function showAdminLogin()
     {
-        // A vendor who is still signed in can still open this page and sign in as admin.
+        /** @var \App\Models\User|null $user */
         $user = Auth::user();
 
         return $user && $user->isAdmin() ? redirect()->route('admin.dashboard') : view('auth.admin-login');
@@ -77,7 +78,10 @@ class AuthController extends Controller
 
     public function showRegister()
     {
-        return Auth::check() ? redirect()->route(Auth::user()->homeRoute()) : view('auth.register');
+        /** @var \App\Models\User|null $user */
+        $user = Auth::user();
+
+        return $user ? redirect()->route($user->homeRoute()) : view('auth.register');
     }
 
     public function register(Request $request)
@@ -121,7 +125,6 @@ class AuthController extends Controller
         return redirect()->route('landing');
     }
 
-    // ---- Forgot / reset password (the reset link is emailed; with MAIL_MAILER=log it is written to storage/logs/laravel.log)
     public function showForgot()
     {
         return view('auth.forgot');

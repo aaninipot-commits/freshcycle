@@ -7,7 +7,6 @@ use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\Vendor;
 use Illuminate\Support\Facades\Route;
 
-// ---------- Public ----------
 Route::view('/', 'landing')->name('landing');
 
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -20,11 +19,11 @@ Route::post('/forgot-password', [AuthController::class, 'sendReset'])->middlewar
 Route::get('/reset-password/{token}', [AuthController::class, 'showReset'])->name('password.reset');
 Route::post('/reset-password', [AuthController::class, 'reset'])->name('password.store');
 
-Route::get('/admin', fn () => redirect()->route(auth()->user()?->isAdmin() ? 'admin.dashboard' : 'admin.login'));
+Route::redirect('/admin', '/admin/dashboard');
 Route::get('/admin/login', [AuthController::class, 'showAdminLogin'])->name('admin.login');
 Route::post('/admin/login', [AuthController::class, 'adminLogin'])->middleware('throttle:10,1')->name('admin.login.submit');
 
-// ---------- Any signed-in user ----------
+
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/password/change', [PasswordController::class, 'showForce'])->name('password.force');
@@ -38,7 +37,7 @@ Route::middleware('role:vendor,admin')->group(function () {
     Route::get('/notifications/{notification}/open', [NotificationController::class, 'open'])->name('notifications.open');
 });
 
-// ---------- Vendor ----------
+
 Route::middleware(['role:vendor', 'spoilage'])->name('vendor.')->group(function () {
     Route::get('/dashboard', [Vendor\DashboardController::class, 'index'])->name('dashboard');
 
@@ -79,7 +78,7 @@ Route::middleware(['role:vendor', 'spoilage'])->name('vendor.')->group(function 
     Route::post('/support/{supportRequest}/reply', [Vendor\SupportController::class, 'reply'])->name('support.reply');
 });
 
-// ---------- Admin ----------
+
 Route::middleware(['role:admin', 'spoilage'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [Admin\DashboardController::class, 'index'])->name('dashboard');
 

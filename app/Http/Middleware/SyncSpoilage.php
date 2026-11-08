@@ -8,7 +8,6 @@ use Illuminate\Http\Request;
 
 class SyncSpoilage
 {
-    /** Checks alerts and summaries at most once every 10 minutes per session. */
     public function handle(Request $request, Closure $next)
     {
         $user = $request->user();

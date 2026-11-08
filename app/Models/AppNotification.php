@@ -32,7 +32,6 @@ class AppNotification extends Model
         };
     }
 
-    /** Send a notification to every admin who has the given setting switched on. */
     public static function toAdmins(string $type, string $message, ?string $link, string $settingKey): void
     {
         if (Setting::get($settingKey, '1') !== '1') {

@@ -18,7 +18,6 @@ class ReportController extends Controller
         $key = Period::key($request->query('period'));
         [$start, $end] = Period::range($key);
 
-        // Different units cannot be added together, so waste figures are shown for one unit at a time.
         $used = Batch::selectRaw('unit, COUNT(*) as c')->groupBy('unit')->orderByDesc('c')->pluck('c', 'unit');
         $unit = in_array($request->query('unit'), Units::keys(), true) ? $request->query('unit') : ($used->keys()->first() ?? 'kg');
         $unitOptions = collect($used->keys())->push($unit)->unique()->mapWithKeys(fn ($k) => [$k => Units::label($k)]);

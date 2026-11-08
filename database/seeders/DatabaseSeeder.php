@@ -40,16 +40,14 @@ class DatabaseSeeder extends Seeder
             $this->types[$name] = FruitType::create(['name' => $name, 'default_shelf_life_days' => $days, 'default_unit' => $name === 'Strawberry' ? 'pack' : 'kg']);
         }
 
-        // ---------- Demo vendor with realistic data (quantities are in kilograms)
         $mia = $this->vendor('Mia Cruz', "Mia's Fruit Stall", 'mia.cruz@gmail.com', 'Mia@12345', '09175651438', 'active', 40, now()->subHours(2));
-        //            fruit        ago qty shelf condition       today earlier waste
         $this->batch($mia, 'Orange',   3, 20, 7, 'Fresh',         8,  0, 0, '10:32');
         $this->batch($mia, 'Mango',    4, 15, 5, 'Ripe',          4,  8, 0, '10:15');
         $this->batch($mia, 'Banana',   4, 18, 5, 'Slightly Ripe', 6,  3, 0, '09:48');
         $this->batch($mia, 'Apple',    5, 20, 7, 'Damaged',       0,  3, 3);
         $this->batch($mia, 'Lanzones', 1, 28, 7, 'Fresh',        10,  0, 0, '09:20');
         $this->batch($mia, 'Grapes',   2, 12, 5, 'Fresh',         0,  2, 0);
-        // earlier deliveries (already sold out) so the reports and purchasing tips have history
+        
         $this->batch($mia, 'Banana',  17, 25, 5, 'Fresh',         0, 19, 6);
         $this->batch($mia, 'Mango',   18, 20, 5, 'Fresh',         0, 20, 0);
         $this->batch($mia, 'Apple',   16, 18, 7, 'Fresh',         0, 14, 4);
@@ -58,7 +56,7 @@ class DatabaseSeeder extends Seeder
         $this->batch($mia, 'Apple',    9, 20, 7, 'Fresh',         0, 12, 8);
         $this->batch($mia, 'Orange',   8, 20, 7, 'Fresh',         0, 17, 3);
 
-        // ---------- Other vendors
+       
         $nena = $this->vendor('Nena Santos', "Nena's Prutas", 'nena@gmail.com', 'Vendor@123', '09171112222', 'pending', 1);
         $ben = $this->vendor('Ben Lopez', "Ben's Fruit Stand", 'ben.l@gmail.com', 'Vendor@123', '09173334444', 'pending', 2);
         $rosa = $this->vendor('Rosa Reyes', 'Aling Rosa Fruits', 'rosa@gmail.com', 'Vendor@123', '09175556666', 'suspended', 70, now()->subDays(20));
@@ -71,7 +69,7 @@ class DatabaseSeeder extends Seeder
         $this->batch($lito, 'Mango', 10, 15, 5, 'Fresh', 0, 15, 0);
         $this->batch($lito, 'Strawberry', 1, 6, 2, 'Fresh', 0, 2, 0, '10:00', 'pack');
 
-        // ---------- Support requests
+        
         $r1 = $this->ticket($mia, 'Wrong shelf life shown', 'Wrong data', 'replied', now()->subDay(), true);
         $this->message($r1, $mia, false, 'The shelf life of my mango batch shows 3 days but it should be 5.', now()->subDay());
         $this->message($r1, $admin, true, 'Thanks! We updated the default mango shelf life to 5 days. Please check your batch again.', now()->subHours(3));
@@ -81,7 +79,7 @@ class DatabaseSeeder extends Seeder
         $r3 = $this->ticket($lito, "Can't see my batches", 'Bug or error', 'open', now()->subHours(2), false);
         $this->message($r3, $lito, false, 'My new batch is not showing in Fruit Inventory after I added it.', now()->subHours(2));
 
-        // ---------- Notifications
+        
         SpoilageService::sync($mia);
         AppNotification::create(['user_id' => $mia->id, 'type' => 'support', 'message' => 'Admin replied to your support request', 'link' => route('vendor.support', [], false)]);
         AppNotification::create(['user_id' => $mia->id, 'type' => 'report', 'message' => 'Your weekly waste report is ready', 'link' => route('vendor.reports', [], false), 'read_at' => now()]);
@@ -89,7 +87,7 @@ class DatabaseSeeder extends Seeder
         AppNotification::create(['user_id' => $admin->id, 'type' => 'support', 'message' => "New support request from Lito's Prutas", 'link' => route('admin.support', ['id' => $r3->id], false)]);
         AppNotification::create(['user_id' => $admin->id, 'type' => 'user', 'message' => "New registration: Ben's Fruit Stand", 'link' => route('admin.vendors.index', ['status' => 'pending'], false), 'read_at' => now()]);
 
-        // ---------- Activity log
+        
         $this->log($mia, 'Logged in', now()->subHours(2));
         $this->log($admin, "Approved Ana's Fresh Fruits", now()->subDays(2));
         $this->log($admin, 'Reset password for Mia Cruz', now()->subDays(20));
@@ -110,7 +108,7 @@ class DatabaseSeeder extends Seeder
         return $u;
     }
 
-    /** Creates a batch plus its sales and waste history so the remaining stock adds up. */
+    
     private function batch(User $u, string $fruit, int $daysAgo, float $qty, int $shelf, string $cond, float $soldToday, float $soldEarlier, float $waste, string $todayAt = '10:00', string $unit = 'kg'): Batch
     {
         $received = today()->subDays($daysAgo);

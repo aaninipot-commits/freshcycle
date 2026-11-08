@@ -18,7 +18,6 @@ class FruitType extends Model
         return $this->belongsTo(User::class, 'user_id');
     }
 
-    /** Shared catalog types plus the vendor's own custom types. */
     public function scopeAvailableTo($q, User $user)
     {
         return $q->where(function ($w) use ($user) {

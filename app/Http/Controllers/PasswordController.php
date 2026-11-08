@@ -7,7 +7,6 @@ use Illuminate\Http\Request;
 
 class PasswordController extends Controller
 {
-    /** Change password from Settings (vendor and admin). */
     public function update(Request $request)
     {
         $request->validate([
@@ -27,7 +26,6 @@ class PasswordController extends Controller
         return view('auth.change-password');
     }
 
-    /** First login after the admin reset a password. */
     public function force(Request $request)
     {
         $request->validate(['password' => 'required|string|min:8|confirmed']);

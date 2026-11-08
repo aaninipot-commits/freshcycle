@@ -62,7 +62,6 @@ class WasteController extends Controller
         return redirect()->route('vendor.waste')->with('success', 'Waste recorded. Remaining stock was updated.');
     }
 
-    /** Undo a waste record: the quantity goes back to the batch. */
     public function destroy(Request $request, WasteRecord $record)
     {
         abort_unless($record->user_id === $request->user()->id, 403);

@@ -55,7 +55,6 @@
 @section('modals')
     <div class="modal-overlay" id="addVendorModal">
         <div class="modal">
-            <button type="button" class="x" data-close aria-label="Close">&times;</button>
             <h3>Add vendor account</h3>
             <p class="sub muted">The account is active right away (no approval needed).</p>
             @include('partials.errors', ['modal' => 'addVendorModal'])

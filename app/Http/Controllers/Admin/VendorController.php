@@ -124,7 +124,7 @@ class VendorController extends Controller
                 $m->to($vendor->email)->subject('Your FreshCycle temporary password');
             });
         } catch (\Throwable $e) {
-            // Mail is not configured; the admin can pass the temporary password on directly.
+            
         }
 
         return back()->with('success', 'Password reset for '.$vendor->name.'. Temporary password: '.$temp.' (also emailed if mail is set up). They must change it at next login.');

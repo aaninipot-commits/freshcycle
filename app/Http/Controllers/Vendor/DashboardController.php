@@ -18,7 +18,6 @@ class DashboardController extends Controller
         $wasteToday = WasteRecord::with('batch')->where('user_id', $u->id)->whereDate('wasted_at', today())->get();
 
         return view('vendor.dashboard', [
-            // Counted as batches (fruit entries). Amounts are shown per unit because kg and pieces cannot be added together.
             'inventoryCount' => $stock->count(),
             'inventoryTotals' => fmt_totals($stock->groupBy('unit')->map(fn ($g) => (float) $g->sum('quantity_remaining'))),
             'atRisk' => $stock->whereIn('risk', ['Critical', 'High'])->count(),

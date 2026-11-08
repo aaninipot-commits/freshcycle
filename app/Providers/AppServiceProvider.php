@@ -17,7 +17,6 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        // Older WAMP MySQL/MariaDB versions limit index keys; this keeps the email index short enough.
         Schema::defaultStringLength(191);
 
         View::composer('layouts.app', function ($view) {

@@ -18,7 +18,6 @@ class SalesController extends Controller
         $u = $request->user();
         $today = Sale::with('batch.fruitType')->where('user_id', $u->id)->whereDate('sold_at', today())->get();
         $totals = $today->groupBy(fn ($s) => $s->batch->unit)->map(fn ($g) => (float) $g->sum('quantity_kg'));
-        // Kilograms and bundles cannot be compared, so the best seller is the fruit with the most sales today.
         $perFruit = $today->groupBy(fn ($s) => $s->batch->fruit_type_id)->map(fn ($g) => ['name' => $g->first()->batch->fruitType->name, 'n' => $g->count()]);
         $most = (int) $perFruit->max('n');
 
@@ -62,7 +61,6 @@ class SalesController extends Controller
         return redirect()->route('vendor.sales')->with('success', 'Sale saved. Remaining stock was updated.');
     }
 
-    /** Undo a sale: the quantity goes back to the batch. */
     public function destroy(Request $request, Sale $sale)
     {
         abort_unless($sale->user_id === $request->user()->id, 403);

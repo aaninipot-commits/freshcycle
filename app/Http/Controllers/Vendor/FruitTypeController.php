@@ -10,7 +10,6 @@ use Illuminate\Validation\Rule;
 
 class FruitTypeController extends Controller
 {
-    /** The current fruit list (shared catalog + the vendor's own), so changes made by the admin show up without a reload. */
     public function index(Request $request)
     {
         return response()->json(FruitType::availableTo($request->user())->orderBy('name')->get()->map(fn ($t) => [
@@ -18,7 +17,6 @@ class FruitTypeController extends Controller
         ])->values());
     }
 
-    /** Called from the "New fruit type" pop-up (returns JSON). */
     public function store(Request $request)
     {
         $u = $request->user();

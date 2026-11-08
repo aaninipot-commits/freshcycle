@@ -3,7 +3,6 @@
 use Carbon\Carbon;
 
 if (! function_exists('days_between')) {
-    /** Whole days from $from to $to (negative if $to is earlier). */
     function days_between($from, $to): int
     {
         $a = Carbon::parse($from)->startOfDay()->timestamp;
@@ -42,7 +41,6 @@ if (! function_exists('setting')) {
 }
 
 if (! function_exists('fmt_qty')) {
-    /** "12 kg", "5 pcs", "1 bundle" */
     function fmt_qty($qty, ?string $unit = 'kg'): string
     {
         return \App\Support\Units::format($qty, $unit ?: 'kg');
@@ -50,7 +48,6 @@ if (! function_exists('fmt_qty')) {
 }
 
 if (! function_exists('fmt_totals')) {
-    /** Totals per unit, for example "2 kg · 5 pcs" */
     function fmt_totals(iterable $totals): string
     {
         return \App\Support\Units::formatTotals($totals);

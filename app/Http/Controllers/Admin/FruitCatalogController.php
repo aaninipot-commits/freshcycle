@@ -22,7 +22,6 @@ class FruitCatalogController extends Controller
         return view('admin.catalog', compact('types', 'usedBy'));
     }
 
-    /** Tell every active vendor (bell icon) about a change in the fruit catalog. */
     private function notifyVendors(string $message): void
     {
         foreach (User::vendors()->where('status', 'active')->get() as $v) {
