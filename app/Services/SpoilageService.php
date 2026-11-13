@@ -8,12 +8,12 @@ use App\Models\Sale;
 use App\Models\Setting;
 use App\Models\User;
 use App\Models\WasteRecord;
+use App\Models\ConditionLog;
 
 class SpoilageService
 {
     public const ORDER = ['Low' => 0, 'Moderate' => 1, 'High' => 2, 'Critical' => 3];
 
-    /** Risk level of one batch, from days left, the vendor's thresholds and the fruit's condition. */
     public static function level(Batch $b, int $warn, int $critical): string
     {
         if ($b->condition === 'Spoiled') {
@@ -38,18 +38,65 @@ class SpoilageService
         return self::ORDER[$min] > self::ORDER[$level] ? $min : $level;
     }
 
-    /** All batches still in stock for a vendor, each with a ->risk attribute. */
+        /** Order of the conditions: a fruit's condition only moves forward, never back to "fresher". */
+        public const RANK = ['Fresh' => 0, 'Slightly Ripe' => 1, 'Ripe' => 2, 'Overripe' => 3, 'Damaged' => 3, 'Spoiled' => 4];
+
+        /** The condition a batch should have today, based on how much of its shelf life has passed. */
+        public static function targetCondition(Batch $b): string
+        {
+            $d = $b->daysLeft();
+            if ($d < 0) {
+                return 'Spoiled';
+            }
+            if ($d === 0) {
+                return 'Overripe';
+            }
+            $shelf = max(1, (int) $b->shelf_life_days);
+            $r = max(0, ($shelf - $d) / $shelf);
+    
+            return match (true) {
+                $r >= 0.9 => 'Overripe',
+                $r >= 0.65 => 'Ripe',
+                $r >= 0.35 => 'Slightly Ripe',
+                default => 'Fresh',
+            };
+        }
+    
+        /** Moves the batch's condition forward when the fruit has aged. Returns true when it changed. */
+        public static function ageBatch(Batch $b): bool
+        {
+            if ($b->quantity_remaining <= 0) {
+                return false;
+            }
+            $target = self::targetCondition($b);
+            if ((self::RANK[$target] ?? 0) <= (self::RANK[$b->condition] ?? 0)) {
+                return false;
+            }
+            $b->condition = $target;
+            $b->save();
+            ConditionLog::create(['batch_id' => $b->id, 'condition' => $target, 'note' => 'Updated automatically as the fruit aged']);
+    
+            return true;
+        }
+    
+        public static function ageConditions(User $u): void
+        {
+            foreach (Batch::where('user_id', $u->id)->where('quantity_remaining', '>', 0)->get() as $b) {
+                self::ageBatch($b);
+            }
+        }
+
     public static function stock(User $u)
     {
         $batches = Batch::with('fruitType')->where('user_id', $u->id)->where('quantity_remaining', '>', 0)->get();
         foreach ($batches as $b) {
+            self::ageBatch($b);
             $b->risk = self::level($b, (int) $u->warn_days, (int) $u->critical_days);
         }
 
         return $batches;
     }
 
-    /** Short reason text shown next to a batch in the alert list. */
     public static function reason(Batch $b): string
     {
         $d = $b->daysLeft();
@@ -65,7 +112,6 @@ class SpoilageService
         };
     }
 
-    /** Create bell notifications for batches that need attention (once per batch, level and day count). */
     public static function sync(User $u): void
     {
         if (! $u->notify_spoilage) {
@@ -98,7 +144,6 @@ class SpoilageService
         }
     }
 
-    /** Batches ranked by what should be sold first (shelf life, condition, batch age, movement, quantity). */
     public static function priority(User $u)
     {
         $stock = self::stock($u)->filter(fn ($b) => $b->condition !== 'Spoiled');
@@ -120,7 +165,6 @@ class SpoilageService
         return $stock->sortByDesc('score')->values();
     }
 
-    /** Daily sales summary and weekly waste report (only when the vendor switched them on in Settings). */
     public static function summaries(User $u): void
     {
         if ($u->notify_sales) {
@@ -146,7 +190,6 @@ class SpoilageService
         }
     }
 
-    /** Weekly platform report for admins (when switched on in the admin settings). */
     public static function adminSummary(User $admin): void
     {
         if (Setting::get('admin_notify_weekly', '0') !== '1') {

@@ -13,12 +13,14 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use App\Services\SpoilageService;
 
 class InventoryController extends Controller
 {
     public function index(Request $request)
     {
         $u = $request->user();
+        SpoilageService::ageConditions($u);
         $show = in_array($request->query('show'), ['out', 'all'], true) ? $request->query('show') : 'in';
         $q = Batch::with('fruitType')->where('user_id', $u->id);
         if ($show === 'in') {
@@ -103,6 +105,7 @@ class InventoryController extends Controller
     public function show(Request $request, Batch $batch)
     {
         abort_unless($batch->user_id === $request->user()->id, 403);
+        SpoilageService::ageBatch($batch);
         $batch->load('fruitType', 'conditionLogs');
 
         return view('vendor.partials.batch-details', compact('batch'));
