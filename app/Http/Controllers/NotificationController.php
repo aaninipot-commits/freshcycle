@@ -26,6 +26,7 @@ class NotificationController extends Controller
 
     public function poll(Request $request)
     {
+        $request->session()->reflash();
         $uid = $request->user()->id;
         $unread = AppNotification::where('user_id', $uid)->whereNull('read_at')->count();
 

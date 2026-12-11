@@ -5,6 +5,7 @@
     <div class="tabs">
         <a class="tab {{ $tab === 'open' ? 'active' : '' }}" href="{{ route('admin.support') }}">Open ({{ $openCount }})</a>
         <a class="tab {{ $tab === 'resolved' ? 'active' : '' }}" href="{{ route('admin.support', ['tab' => 'resolved']) }}">Resolved</a>
+        <a class="tab" href="{{ route('admin.support.visitors') }}">Visitor messages ({{ \App\Models\ContactMessage::where('status', 'new')->count() }})</a>
     </div>
     <div class="split">
         <div class="card" style="padding:14px" data-live="list">

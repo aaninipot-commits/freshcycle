@@ -65,7 +65,7 @@ class VendorController extends Controller
         ]);
 
         $generated = empty($data['password']);
-        $password = $generated ? Str::password(10, symbols: false) : $data['password'];
+        $password = $generated ? $this->tempPassword() : $data['password'];
 
         $vendor = User::create([
             'name' => $data['name'], 'stall_name' => $data['stall_name'], 'email' => $data['email'],
@@ -76,7 +76,15 @@ class VendorController extends Controller
         ]);
         ActivityLog::record($request->user(), 'Created account for '.$vendor->stall_name);
 
-        return redirect()->route('admin.vendors.show', $vendor)->with('success', 'Vendor account created.'.($generated ? ' Temporary password: '.$password.' (the vendor must choose a new one at first login).' : ''));
+        if ($generated) {
+            session()->put('temp_password', [
+                'title' => 'Account created. Temporary password for',
+                'name' => $vendor->name, 'password' => $password,
+                'mail' => $this->sendTempPasswordEmail($vendor, $password, true),
+            ]);
+        }
+
+        return redirect()->route('admin.vendors.show', $vendor)->with('success', 'Vendor account created.');
     }
 
     public function approve(Request $request, User $vendor)
@@ -115,19 +123,18 @@ class VendorController extends Controller
 
     public function resetPassword(Request $request, User $vendor)
     {
-        $temp = Str::password(10, symbols: false);
+        $temp = $this->tempPassword();
         $vendor->update(['password' => $temp, 'must_change_password' => true]);
         ActivityLog::record($request->user(), 'Reset password for '.$vendor->name);
 
-        try {
-            Mail::raw("Hello {$vendor->name},\n\nThe FreshCycle admin reset your password.\nTemporary password: {$temp}\nYou will be asked to choose a new password when you log in.", function ($m) use ($vendor) {
-                $m->to($vendor->email)->subject('Your FreshCycle temporary password');
-            });
-        } catch (\Throwable $e) {
-            
-        }
+        // kept in the session (not a one-request flash) until the page shows it
+        session()->put('temp_password', [
+            'title' => 'Password reset successfully for',
+            'name' => $vendor->name, 'password' => $temp,
+            'mail' => $this->sendTempPasswordEmail($vendor, $temp, false),
+        ]);
 
-        return back()->with('success', 'Password reset for '.$vendor->name.'. Temporary password: '.$temp.' (also emailed if mail is set up). They must change it at next login.');
+        return back();
     }
 
     public function destroy(Request $request, User $vendor)
@@ -137,5 +144,46 @@ class VendorController extends Controller
         ActivityLog::record($request->user(), 'Deleted account of '.$name);
 
         return redirect()->route('admin.vendors.index')->with('success', $name.' and all of its records were deleted.');
+    }
+
+    /** A short, easy-to-type temporary password such as "Mango4821". */
+    private function tempPassword(): string
+    {
+        $words = ['Mango', 'Banana', 'Apple', 'Orange', 'Grapes', 'Melon', 'Papaya', 'Guava', 'Lemon', 'Peach', 'Berry', 'Lanzones'];
+
+        return $words[random_int(0, count($words) - 1)].random_int(1000, 9999);
+    }
+
+    /**
+     * Emails the temporary password.
+     *
+     * @return array{sent: bool, text: string} what happened, so the admin page can show it
+     */
+    private function sendTempPasswordEmail(User $vendor, string $temp, bool $isNew): array
+    {
+        if (in_array(config('mail.default'), ['log', 'array'], true)) {
+            return ['sent' => false, 'text' => 'No email was sent because email is not set up on this computer yet. Give this password to the vendor directly.'];
+        }
+
+        try {
+            $url = route('login');
+            $html = '<div style="font-family:Arial,sans-serif;font-size:15px;color:#222;line-height:1.5">'
+                .'<h2 style="color:#E8620A;margin:0 0 12px">FreshCycle</h2>'
+                .'<p>Hello '.e($vendor->name).',</p>'
+                .'<p>'.($isNew ? 'An account was created for you.' : 'The admin reset your password.').' Use this temporary password to log in:</p>'
+                .'<p style="font-size:24px;font-weight:bold;letter-spacing:1px;background:#FDE8D8;display:inline-block;padding:10px 20px;border-radius:8px">'.e($temp).'</p>'
+                .'<p>Log in here: <a href="'.e($url).'">'.e($url).'</a><br>Right after you log in you will be asked to choose your own new password.</p>'
+                .'<p style="color:#777;font-size:13px">If you did not expect this email, please contact the FreshCycle admin.</p></div>';
+
+            Mail::html($html, function ($m) use ($vendor) {
+                $m->to($vendor->email, $vendor->name)->subject('Your FreshCycle temporary password');
+            });
+
+            return ['sent' => true, 'text' => 'The password was also emailed to '.$vendor->email.'.'];
+        } catch (\Throwable $e) {
+            report($e);
+
+            return ['sent' => false, 'text' => 'The email could not be sent ('.Str::limit($e->getMessage(), 140).'). Give this password to the vendor directly.'];
+        }
     }
 }

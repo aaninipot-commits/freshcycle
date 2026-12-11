@@ -226,3 +226,27 @@
     });
   });
 })();
+
+
+
+/* Copy button (temporary password) */
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('[data-copy]');
+  if (!b) return;
+  var el = document.querySelector(b.dataset.copy);
+  if (!el) return;
+  var text = el.textContent.trim();
+  var done = function () {
+    var old = b.innerHTML;
+    b.innerHTML = '<i class="bi bi-check2"></i> Copied!';
+    setTimeout(function () { b.innerHTML = old; }, 1800);
+  };
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(done);
+  } else {
+    var ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch (err) {}
+    document.body.removeChild(ta);
+  }
+});

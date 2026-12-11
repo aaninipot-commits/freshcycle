@@ -379,3 +379,27 @@ table.tbl{font-size:14px}                              /* table text */
 .modal.confirm h3{font-size:23px}                      /* log out / delete pop-up titles */
 .modal.confirm p{font-size:15px}                       /* text inside confirm pop-ups */
 .pill{font-size:13px}                                  /* status labels (Fresh, High ...) */
+
+/* ---------- Temporary password box ---------- */
+.tempbox{background:#FFF7E8;border:2px solid #F0A04B;border-radius:14px;padding:16px 20px;margin-bottom:16px}
+.tempbox .tb-ok{font-size:16px;font-weight:700;color:#1d6b35;margin-bottom:12px;display:flex;gap:8px;align-items:center}
+.tempbox .tb-label{font-size:13px;color:#555;margin-bottom:6px}
+.tempbox .tb-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.tempbox code{font-family:Consolas,'Courier New',monospace;font-size:26px;font-weight:700;letter-spacing:1px;background:#fff;border:1px dashed #E8620A;border-radius:10px;padding:8px 18px;user-select:all}
+.tempbox .tb-mail{margin-top:12px;font-size:14px;display:flex;gap:8px;align-items:flex-start;line-height:1.4}
+.tempbox .tb-mail.ok{color:#1d6b35}
+.tempbox .tb-mail.warn{color:#9a4a10}
+.tempbox .tb-note{font-size:13px;color:#555;margin-top:10px;line-height:1.5}
+
+/* ---------- Landing: Contact Support button ---------- */
+.land-help{background:rgba(255,255,255,.95);color:#c2410c;border:0;border-radius:22px;padding:7px 16px;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.land-help:hover{background:#fff}
+
+/* ---------- Visitor messages ---------- */
+.vm-from b{display:block;font-size:15px}
+.vm-from .vm-mail{display:block;font-size:13px;color:var(--muted);overflow-wrap:anywhere;margin:2px 0 8px}
+.vm-acc{display:block;font-size:13px;margin-top:8px;line-height:1.5}
+.vm-msg{white-space:pre-line;min-width:200px;max-width:380px;line-height:1.5}
+.vm-actions{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:240px;margin:0 auto}
+.vm-actions form{display:inline;margin:0}
+.btn-del.sm{padding:3px 12px;font-size:13px;margin-left:0}

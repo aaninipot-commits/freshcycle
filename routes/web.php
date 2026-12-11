@@ -2,17 +2,20 @@
 
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ContactController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\Vendor;
 use Illuminate\Support\Facades\Route;
 
+// ---------- Public ----------
 Route::view('/', 'landing')->name('landing');
 
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1')->name('login.submit');
 Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
 Route::post('/register', [AuthController::class, 'register'])->name('register.submit');
+Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:5,1')->name('contact.store');
 
 Route::get('/forgot-password', [AuthController::class, 'showForgot'])->name('password.request');
 Route::post('/forgot-password', [AuthController::class, 'sendReset'])->middleware('throttle:5,1')->name('password.email');
@@ -23,7 +26,7 @@ Route::redirect('/admin', '/admin/dashboard');
 Route::get('/admin/login', [AuthController::class, 'showAdminLogin'])->name('admin.login');
 Route::post('/admin/login', [AuthController::class, 'adminLogin'])->middleware('throttle:10,1')->name('admin.login.submit');
 
-
+// ---------- Any signed-in user ----------
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/password/change', [PasswordController::class, 'showForce'])->name('password.force');
@@ -37,7 +40,7 @@ Route::middleware('role:vendor,admin')->group(function () {
     Route::get('/notifications/{notification}/open', [NotificationController::class, 'open'])->name('notifications.open');
 });
 
-
+// ---------- Vendor ----------
 Route::middleware(['role:vendor', 'spoilage'])->name('vendor.')->group(function () {
     Route::get('/dashboard', [Vendor\DashboardController::class, 'index'])->name('dashboard');
 
@@ -78,7 +81,7 @@ Route::middleware(['role:vendor', 'spoilage'])->name('vendor.')->group(function 
     Route::post('/support/{supportRequest}/reply', [Vendor\SupportController::class, 'reply'])->name('support.reply');
 });
 
-
+// ---------- Admin ----------
 Route::middleware(['role:admin', 'spoilage'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [Admin\DashboardController::class, 'index'])->name('dashboard');
 
@@ -96,6 +99,10 @@ Route::middleware(['role:admin', 'spoilage'])->prefix('admin')->name('admin.')->
     Route::post('/support/{supportRequest}/reply', [Admin\SupportController::class, 'reply'])->name('support.reply');
     Route::post('/support/{supportRequest}/resolve', [Admin\SupportController::class, 'resolve'])->name('support.resolve');
     Route::post('/support/{supportRequest}/reopen', [Admin\SupportController::class, 'reopen'])->name('support.reopen');
+
+    Route::get('/support-visitors', [Admin\VisitorMessageController::class, 'index'])->name('support.visitors');
+    Route::post('/support-visitors/{contactMessage}/handled', [Admin\VisitorMessageController::class, 'handled'])->name('support.visitors.handled');
+    Route::delete('/support-visitors/{contactMessage}', [Admin\VisitorMessageController::class, 'destroy'])->name('support.visitors.destroy');
 
     Route::get('/fruit-catalog', [Admin\FruitCatalogController::class, 'index'])->name('catalog');
     Route::post('/fruit-catalog', [Admin\FruitCatalogController::class, 'store'])->name('catalog.store');
